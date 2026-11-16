@@ -65,6 +65,17 @@ export class Game {
     this.waveManager.onWaveStart((wave) => {
       if (!this.player || this.state !== 'playing') return;
 
+      // Bonus ammo supply for all weapons on wave start (+25% base reserve)
+      if (this.player.weaponInventory) {
+        for (const w of this.player.weaponInventory.weapons) {
+          const maxReserve = Math.round(
+            w.config.reserveAmmo * this.player.weaponInventory.ammoReserveMultiplier
+          );
+          const bonus = Math.max(1, Math.round(w.config.reserveAmmo * 0.25));
+          w.reserveAmmo = Math.min(maxReserve, w.reserveAmmo + bonus);
+        }
+      }
+
       if (BossManager.isBossWave(wave)) {
         const tier = this.bossManager.getTier(wave);
         this.bossUI.showIntro(tier);
@@ -134,12 +145,13 @@ export class Game {
     mm.on('mainMenu', () => this.quitToMainMenu());
     mm.on('quitToMenu', () => this.quitToMainMenu(true));
 
-    mm.on('openShop', ({ inRun }) => {
+    mm.on('openShop', (payload = {}) => {
+      const { inRun, fromMenu } = payload;
       if (inRun && this.state === 'paused') {
         this._openShop(true);
         return;
       }
-      if (this.state === 'mainmenu' || this.state === 'gameover') {
+      if (this.state === 'mainmenu' || this.state === 'gameover' || fromMenu) {
         this._openShop(false);
       }
     });
@@ -201,6 +213,7 @@ export class Game {
     this._initSession();
     this.state = 'playing';
     this.menuManager.hideForGameplay();
+    this.input.showMobileUI(true);
     this.ui.showPlaying();
     this.canvas.classList.remove('game-paused');
     this.ui.showWaveAnnouncement(1);
@@ -214,6 +227,7 @@ export class Game {
   pause() {
     if (this.state !== 'playing') return;
     this.state = 'paused';
+    this.input.showMobileUI(false);
     this.canvas.classList.add('game-paused');
     this.menuManager.showPauseMenu();
   }
@@ -223,12 +237,14 @@ export class Game {
     this.state = 'playing';
     this.canvas.classList.remove('game-paused');
     this.menuManager.hideForGameplay();
+    this.input.showMobileUI(true);
     this.lastTime = performance.now();
   }
 
   quitToMainMenu(fromPause = false) {
     this.levelUpUI.hide();
     this.shopUI.close();
+    this.input.showMobileUI(false);
     this.canvas.classList.remove('game-paused');
     this.state = 'mainmenu';
     this.player = null;
@@ -315,6 +331,35 @@ export class Game {
     this.progression.update(dt);
     this.safeZone.update(dt);
     this.input.updateWorldMouse(this.camera);
+
+    // Auto-aim for mobile touch controls when not manually dragging to aim
+    if (this.input.isTouchDevice && !this.input.isManualAiming) {
+      if (this.input.aimAngle) {
+        this.input.mouse.worldX = this.player.x + Math.cos(this.input.aimAngle) * 300;
+        this.input.mouse.worldY = this.player.y + Math.sin(this.input.aimAngle) * 300;
+      } else {
+        let nearest = null;
+        let minDistSq = 750 * 750;
+        if (this.bossManager.boss && this.bossManager.boss.active) {
+          nearest = this.bossManager.boss;
+        } else {
+          for (const enemy of this.enemies) {
+            if (!enemy.active) continue;
+            const dx = enemy.x - this.player.x;
+            const dy = enemy.y - this.player.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < minDistSq) {
+              minDistSq = distSq;
+              nearest = enemy;
+            }
+          }
+        }
+        if (nearest) {
+          this.input.mouse.worldX = nearest.x;
+          this.input.mouse.worldY = nearest.y;
+        }
+      }
+    }
 
     this.player.update(dt, this.input, this.bullets);
 
@@ -505,8 +550,14 @@ export class Game {
   }
 
   _openShop(inRun) {
+    this.input.showMobileUI(false);
+
     if (!inRun && (this.state === 'mainmenu' || this.state === 'gameover')) {
+      const prevScreen = this.menuManager.current;
+      this.menuManager.setRootHidden(true);
       this.shopUI.open(false, () => {
+        this.menuManager.setRootHidden(false);
+        this.menuManager.show(prevScreen);
         this.menuManager._updateBankDisplay(this.profile);
       });
       return;
@@ -518,11 +569,13 @@ export class Game {
     const prevState = this.state;
     this.state = 'shop';
     this.canvas.classList.add('game-paused');
-    if (inRun || wasPaused) this.menuManager.setRootHidden(true);
+    this.menuManager.setRootHidden(true);
 
     this.shopUI.open(inRun, () => {
       if (prevState === 'mainmenu') {
         this.state = 'mainmenu';
+        this.menuManager.setRootHidden(false);
+        this.menuManager.showMainMenu(this.profile);
         this.canvas.classList.remove('game-paused');
         return;
       }
@@ -532,6 +585,7 @@ export class Game {
         this.canvas.classList.add('game-paused');
       } else {
         this.menuManager.hideForGameplay();
+        this.input.showMobileUI(true);
         this.canvas.classList.remove('game-paused');
       }
       this.lastTime = performance.now();
@@ -588,6 +642,17 @@ export class Game {
         this.sessionCoins += coins;
         this._spawnCoinDrop(x, y, Math.floor(coins * 0.4));
         this.score += coins * 2;
+        // Refill weapons on boss chest!
+        if (this.player?.weaponInventory) {
+          for (const w of this.player.weaponInventory.weapons) {
+            const maxReserve = Math.round(
+              w.config.reserveAmmo * this.player.weaponInventory.ammoReserveMultiplier
+            );
+            w.reserveAmmo = maxReserve;
+            w.ammoInMag = w.config.magazineSize;
+            w.cancelReload();
+          }
+        }
         const xpResult = this.progression.addXp(xp);
         this.vfx.onXp(x, y - 20, xp);
         this.vfx.floatingText.coins(x, y + 10, coins);
@@ -611,6 +676,7 @@ export class Game {
   _openLevelUpScreen(level) {
     this.state = 'levelup';
     this.canvas.classList.add('game-paused');
+    this.input.showMobileUI(false);
 
     const cards = UpgradePicker.pick(this.player.stats, 3);
 
@@ -628,6 +694,7 @@ export class Game {
       } else {
         this.state = 'playing';
         this.canvas.classList.remove('game-paused');
+        this.input.showMobileUI(true);
         this.lastTime = performance.now();
       }
     });
@@ -635,6 +702,7 @@ export class Game {
 
   _gameOver(wave) {
     this.state = 'gameover';
+    this.input.showMobileUI(false);
     this.levelUpUI.hide();
     this.shopUI.close();
     this.canvas.classList.remove('game-paused');

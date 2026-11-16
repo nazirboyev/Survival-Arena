@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Survival Arena: Last Stand</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/menus.css">
@@ -67,9 +67,9 @@
         <div class="weapon-info">
           <span id="weapon-name" class="weapon-name">Pistol</span>
           <div class="ammo-display">
-            <span id="ammo-current" class="ammo-current">12</span>
+            <span id="ammo-current" class="ammo-current">24</span>
             <span class="ammo-sep">/</span>
-            <span id="ammo-reserve" class="ammo-reserve">72</span>
+            <span id="ammo-reserve" class="ammo-reserve">144</span>
           </div>
           <div id="reload-wrap" class="reload-wrap">
             <span class="reload-label">Reloading</span>
@@ -79,29 +79,65 @@
           </div>
         </div>
         <div class="weapon-slots">
-          <div class="weapon-slot active" data-weapon="pistol">
+          <div class="weapon-slot active" data-weapon="pistol" role="button" tabindex="0">
             <span class="slot-key">1</span>
             <span class="slot-name">Pistol</span>
-            <span class="slot-ammo">12</span>
+            <span class="slot-ammo">24</span>
           </div>
-          <div class="weapon-slot" data-weapon="shotgun">
+          <div class="weapon-slot" data-weapon="shotgun" role="button" tabindex="0">
             <span class="slot-key">2</span>
             <span class="slot-name">Shotgun</span>
-            <span class="slot-ammo">6</span>
+            <span class="slot-ammo">12</span>
           </div>
-          <div class="weapon-slot" data-weapon="rifle">
+          <div class="weapon-slot" data-weapon="rifle" role="button" tabindex="0">
             <span class="slot-key">3</span>
             <span class="slot-name">Rifle</span>
-            <span class="slot-ammo">30</span>
+            <span class="slot-ammo">60</span>
           </div>
-          <div class="weapon-slot" data-weapon="sniper">
+          <div class="weapon-slot" data-weapon="sniper" role="button" tabindex="0">
             <span class="slot-key">4</span>
             <span class="slot-name">Sniper</span>
-            <span class="slot-ammo">5</span>
+            <span class="slot-ammo">10</span>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- Mobile Virtual Controls -->
+    <div id="mobile-controls" class="mobile-controls hidden" aria-hidden="true">
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="touch-actions">
+        <div class="touch-sub-actions">
+          <button id="btn-touch-switch" type="button" class="touch-btn touch-btn-switch" aria-label="Next Weapon">
+            <span class="touch-icon">⇄</span>
+            <span class="touch-text">GUN</span>
+          </button>
+          <button id="btn-touch-reload" type="button" class="touch-btn touch-btn-reload" aria-label="Reload Weapon">
+            <span class="touch-icon">🔄</span>
+            <span class="touch-text">RELOAD</span>
+          </button>
+        </div>
+        <div id="touch-fire-container" class="touch-fire-container">
+          <button id="btn-touch-fire" type="button" class="touch-btn touch-btn-fire" aria-label="Fire Weapon">
+            <span class="touch-fire-icon">🎯</span>
+            <span class="touch-fire-label">FIRE</span>
+          </button>
+        </div>
+      </div>
+      <div class="touch-top-actions">
+        <button id="btn-touch-shop" type="button" class="touch-btn touch-btn-pill" aria-label="Armory Shop">
+          <span class="touch-icon">🛡</span> Shop
+        </button>
+        <button id="btn-touch-pause" type="button" class="touch-btn touch-btn-pill" aria-label="Pause Game">
+          <span class="touch-icon">⏸</span>
+        </button>
+      </div>
+    </div>
+
     <div id="levelup-overlay" class="levelup-overlay hidden">
       <div class="levelup-backdrop"></div>
       <div class="levelup-flash">

@@ -26,6 +26,22 @@ export class ShopUI {
     if (this.btnClose) {
       this.btnClose.addEventListener('click', () => this.close());
     }
+
+    const backdrop = this.overlay?.querySelector('.shop-backdrop');
+    if (backdrop) {
+      backdrop.addEventListener('click', () => this.close());
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.key === 'Escape' || e.key === 'b' || e.key === 'B') && this.isOpen()) {
+        e.preventDefault();
+        this.close();
+      }
+    });
+  }
+
+  isOpen() {
+    return !!this.overlay && !this.overlay.classList.contains('hidden');
   }
 
   refreshProfile() {
