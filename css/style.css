@@ -25,6 +25,7 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -312,6 +313,8 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   max-width: 960px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .upgrade-card {
@@ -1028,7 +1031,10 @@ body {
   z-index: 1;
   width: min(920px, 96vw);
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   padding: 28px 32px 32px;
   background: linear-gradient(165deg, rgba(22, 26, 36, 0.98) 0%, rgba(12, 14, 20, 0.99) 100%);
   border: 1px solid rgba(253, 203, 110, 0.2);
@@ -1614,6 +1620,106 @@ body {
   .touch-btn-reload {
     width: 50px;
     height: 50px;
+  }
+}
+
+/* Landscape phones */
+@media (max-width: 920px) and (max-height: 500px) {
+  .hud {
+    padding: 6px 12px;
+  }
+
+  .xp-wrap {
+    max-width: 260px;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+  }
+
+  .hud-row {
+    gap: 12px;
+  }
+
+  .health-wrap {
+    min-width: 140px;
+  }
+
+  .hud-value {
+    font-size: 15px;
+  }
+
+  .minimap-wrap {
+    top: 8px;
+    left: 10px;
+    bottom: auto;
+  }
+
+  #minimap-canvas {
+    width: 68px;
+    height: 68px;
+  }
+
+  .zone-shrink-hud {
+    top: 94px;
+    left: 10px;
+    bottom: auto;
+    width: 68px;
+  }
+
+  .weapon-hud {
+    bottom: 112px;
+    right: 16px;
+    gap: 4px;
+  }
+
+  .weapon-info {
+    padding: 5px 10px;
+    min-width: 100px;
+  }
+
+  .ammo-current {
+    font-size: 20px;
+  }
+
+  .ammo-reserve {
+    font-size: 13px;
+  }
+
+  .weapon-slots {
+    display: none;
+  }
+
+  .joystick-zone {
+    width: 42vw;
+    height: 60vh;
+  }
+
+  .joystick-base {
+    bottom: 46px;
+    left: 56px;
+    width: 92px;
+    height: 92px;
+  }
+
+  .joystick-knob {
+    width: 40px;
+    height: 40px;
+  }
+
+  .touch-actions {
+    bottom: 14px;
+    right: 16px;
+    gap: 8px;
+  }
+
+  .touch-btn-fire {
+    width: 70px;
+    height: 70px;
+  }
+
+  .touch-btn-switch,
+  .touch-btn-reload {
+    width: 46px;
+    height: 46px;
   }
 }
 

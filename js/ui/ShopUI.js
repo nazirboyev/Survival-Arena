@@ -17,6 +17,7 @@ export class ShopUI {
     this._inRun = false;
     this._sessionCoins = 0;
     this._gameRef = null;
+    this._closeTimer = null;
   }
 
   bind(game) {
@@ -35,6 +36,7 @@ export class ShopUI {
     window.addEventListener('keydown', (e) => {
       if ((e.key === 'Escape' || e.key === 'b' || e.key === 'B') && this.isOpen()) {
         e.preventDefault();
+        e.stopPropagation();
         this.close();
       }
     });
@@ -62,6 +64,11 @@ export class ShopUI {
    * @param {() => void} [onClose]
    */
   open(inRun, onClose) {
+    if (this._closeTimer) {
+      clearTimeout(this._closeTimer);
+      this._closeTimer = null;
+    }
+
     this._inRun = inRun;
     this._onClose = onClose ?? null;
     this._sessionCoins = inRun ? this._gameRef?.sessionCoins ?? 0 : 0;
@@ -71,7 +78,11 @@ export class ShopUI {
 
     if (this.overlay) {
       this.overlay.classList.remove('hidden');
-      requestAnimationFrame(() => this.overlay.classList.add('visible'));
+      requestAnimationFrame(() => {
+        if (this.overlay && !this._closeTimer) {
+          this.overlay.classList.add('visible');
+        }
+      });
     }
 
     if (this.sessionWrap) {
@@ -79,14 +90,29 @@ export class ShopUI {
     }
   }
 
-  close() {
-    if (this.overlay) {
-      this.overlay.classList.remove('visible');
-      setTimeout(() => this.overlay.classList.add('hidden'), 300);
+  close(silent = false) {
+    if (this._closeTimer) {
+      clearTimeout(this._closeTimer);
+      this._closeTimer = null;
     }
+
+    if (this.overlay) {
+      const wasVisible = this.overlay.classList.contains('visible') || !this.overlay.classList.contains('hidden');
+      this.overlay.classList.remove('visible');
+      if (wasVisible) {
+        this._closeTimer = setTimeout(() => {
+          this._closeTimer = null;
+          this.overlay?.classList.add('hidden');
+        }, 280);
+      } else {
+        this.overlay.classList.add('hidden');
+      }
+    }
+
     if (this._onClose) {
-      this._onClose();
+      const cb = this._onClose;
       this._onClose = null;
+      if (!silent) cb();
     }
   }
 

@@ -205,11 +205,14 @@ export class Game {
     this.canvas.style.height = `${h}px`;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.camera.resize(w, h);
+    this.input.showMobileUI(this.state === 'playing');
   }
 
   start() {
     this.levelUpUI.hide();
-    this.shopUI.close();
+    this.shopUI.close(true);
+    this.input.resetActiveInputs();
+    this.input.clearBufferedInputs();
     this._initSession();
     this.state = 'playing';
     this.menuManager.hideForGameplay();
@@ -227,6 +230,7 @@ export class Game {
   pause() {
     if (this.state !== 'playing') return;
     this.state = 'paused';
+    this.input.clearBufferedInputs();
     this.input.showMobileUI(false);
     this.canvas.classList.add('game-paused');
     this.menuManager.showPauseMenu();
@@ -235,6 +239,7 @@ export class Game {
   resume() {
     if (this.state !== 'paused') return;
     this.state = 'playing';
+    this.input.clearBufferedInputs();
     this.canvas.classList.remove('game-paused');
     this.menuManager.hideForGameplay();
     this.input.showMobileUI(true);
@@ -243,7 +248,8 @@ export class Game {
 
   quitToMainMenu(fromPause = false) {
     this.levelUpUI.hide();
-    this.shopUI.close();
+    this.shopUI.close(true);
+    this.input.clearBufferedInputs();
     this.input.showMobileUI(false);
     this.canvas.classList.remove('game-paused');
     this.state = 'mainmenu';
@@ -315,6 +321,9 @@ export class Game {
       if (this.miniMap && this.player) {
         this.miniMap.draw(this.safeZone, this.player, this.enemies);
       }
+      this.input.endFrame();
+    } else if (this.state === 'shop') {
+      this.input.clearBufferedInputs();
     }
 
     if (['playing', 'levelup', 'shop', 'gameover', 'paused'].includes(this.state)) {
@@ -334,7 +343,7 @@ export class Game {
 
     // Auto-aim for mobile touch controls when not manually dragging to aim
     if (this.input.isTouchDevice && !this.input.isManualAiming) {
-      if (this.input.aimAngle) {
+      if (this.input.aimAngle !== null) {
         this.input.mouse.worldX = this.player.x + Math.cos(this.input.aimAngle) * 300;
         this.input.mouse.worldY = this.player.y + Math.sin(this.input.aimAngle) * 300;
       } else {
@@ -357,6 +366,15 @@ export class Game {
         if (nearest) {
           this.input.mouse.worldX = nearest.x;
           this.input.mouse.worldY = nearest.y;
+        } else {
+          const move = this.input.getMovementVector();
+          if (move.x !== 0 || move.y !== 0) {
+            this.input.mouse.worldX = this.player.x + move.x * 260;
+            this.input.mouse.worldY = this.player.y + move.y * 260;
+          } else {
+            this.input.mouse.worldX = this.player.x + Math.cos(this.player.angle) * 260;
+            this.input.mouse.worldY = this.player.y + Math.sin(this.player.angle) * 260;
+          }
         }
       }
     }
@@ -550,12 +568,15 @@ export class Game {
   }
 
   _openShop(inRun) {
+    this.input.resetActiveInputs();
+    this.input.clearBufferedInputs();
     this.input.showMobileUI(false);
 
     if (!inRun && (this.state === 'mainmenu' || this.state === 'gameover')) {
       const prevScreen = this.menuManager.current;
       this.menuManager.setRootHidden(true);
       this.shopUI.open(false, () => {
+        this.input.clearBufferedInputs();
         this.menuManager.setRootHidden(false);
         this.menuManager.show(prevScreen);
         this.menuManager._updateBankDisplay(this.profile);
@@ -572,6 +593,7 @@ export class Game {
     this.menuManager.setRootHidden(true);
 
     this.shopUI.open(inRun, () => {
+      this.input.clearBufferedInputs();
       if (prevState === 'mainmenu') {
         this.state = 'mainmenu';
         this.menuManager.setRootHidden(false);
@@ -587,6 +609,7 @@ export class Game {
         this.menuManager.hideForGameplay();
         this.input.showMobileUI(true);
         this.canvas.classList.remove('game-paused');
+        this._updateHudOnly();
       }
       this.lastTime = performance.now();
     });
@@ -802,7 +825,7 @@ export class Game {
     this._drawBossDeathFlash(ctx, w, h);
     this._drawOutsideVignette(ctx, w, h);
 
-    if (this.state === 'playing') {
+    if (this.state === 'playing' && (!this.input.isTouchDevice || this.input.canvasAimShooting)) {
       this._drawCrosshair(ctx);
     }
   }

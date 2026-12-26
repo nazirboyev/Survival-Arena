@@ -15,13 +15,14 @@ export class InputManager {
       window.matchMedia?.('(pointer: coarse)').matches;
     this.mobileMove = { x: 0, y: 0 };
     this.mobileShoot = false;
+    this.canvasAimShooting = false;
     this.mobileReload = false;
     this.mobilePause = false;
     this.mobileShop = false;
     this.mobileWeaponSwitch = null;
     this.mobileWeaponCycle = 0;
     this.isManualAiming = false;
-    this.aimAngle = 0;
+    this.aimAngle = null;
 
     this._moveTouchId = null;
     this._fireTouchId = null;
@@ -87,9 +88,26 @@ export class InputManager {
 
     const onContextMenu = (e) => e.preventDefault();
 
-    this._bound = { onKeyDown, onKeyUp, onMouseMove, onMouseDown, onMouseUp, onWheel, onContextMenu };
+    const onBlur = () => this.resetActiveInputs();
+    const onVisibilityChange = () => {
+      if (document.hidden) this.resetActiveInputs();
+    };
+
+    this._bound = {
+      onKeyDown,
+      onKeyUp,
+      onMouseMove,
+      onMouseDown,
+      onMouseUp,
+      onWheel,
+      onContextMenu,
+      onBlur,
+      onVisibilityChange,
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     this.canvas.addEventListener('mousemove', onMouseMove);
     this.canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
@@ -206,6 +224,7 @@ export class InputManager {
           y: rect.top + rect.height / 2,
         };
         this.isManualAiming = false;
+        this.aimAngle = null;
       };
 
       const onFireMove = (e) => {
@@ -220,6 +239,9 @@ export class InputManager {
             if (Math.hypot(dx, dy) > 16) {
               this.isManualAiming = true;
               this.aimAngle = Math.atan2(dy, dx);
+            } else {
+              this.isManualAiming = false;
+              this.aimAngle = null;
             }
             break;
           }
@@ -236,6 +258,7 @@ export class InputManager {
             this.mobileShoot = false;
             this._fireBtn.classList.remove('active');
             this.isManualAiming = false;
+            this.aimAngle = null;
             break;
           }
         }
@@ -315,7 +338,7 @@ export class InputManager {
           const rect = this.canvas.getBoundingClientRect();
           this.mouse.x = t.clientX - rect.left;
           this.mouse.y = t.clientY - rect.top;
-          this.mobileShoot = true;
+          this.canvasAimShooting = true;
           this.isManualAiming = true;
           break;
         }
@@ -341,7 +364,7 @@ export class InputManager {
         const t = e.changedTouches[i];
         if (t.identifier === this._aimCanvasTouchId) {
           this._aimCanvasTouchId = null;
-          this.mobileShoot = false;
+          this.canvasAimShooting = false;
           this.isManualAiming = false;
           break;
         }
@@ -354,11 +377,49 @@ export class InputManager {
     this.canvas.addEventListener('touchcancel', onCanvasTouchEnd, { passive: true });
   }
 
+  resetActiveInputs() {
+    this.keys.clear();
+    this.mouse.down = false;
+    this.mobileMove = { x: 0, y: 0 };
+    this.mobileShoot = false;
+    this.canvasAimShooting = false;
+    this.isManualAiming = false;
+    this.aimAngle = null;
+    this._moveTouchId = null;
+    this._fireTouchId = null;
+    this._aimCanvasTouchId = null;
+    if (this._joystickKnob) {
+      this._joystickKnob.style.transform = 'translate(0px, 0px)';
+    }
+    if (this._joystickBase) {
+      this._joystickBase.classList.remove('active');
+      this._joystickBase.style.left = '';
+      this._joystickBase.style.top = '';
+    }
+    if (this._fireBtn) {
+      this._fireBtn.classList.remove('active');
+    }
+  }
+
+  clearBufferedInputs() {
+    this.keysJustPressed.clear();
+    this.mouse.justPressed = false;
+    this.mobileReload = false;
+    this.mobilePause = false;
+    this.mobileShop = false;
+    this.mobileWeaponSwitch = null;
+    this.mobileWeaponCycle = 0;
+    this._scrollDelta = 0;
+  }
+
   showMobileUI(visible) {
     if (!this._mobileControls) return;
     const shouldShow = visible && (this.isTouchDevice || window.innerWidth <= 1024);
     this._mobileControls.classList.toggle('hidden', !shouldShow);
     this._mobileControls.setAttribute('aria-hidden', String(!shouldShow));
+    if (!shouldShow) {
+      this.resetActiveInputs();
+    }
   }
 
   _flushFrameInput() {
@@ -395,7 +456,7 @@ export class InputManager {
   }
 
   wantsToShoot() {
-    return this.mouse.down || this.mobileShoot;
+    return this.mouse.down || this.mobileShoot || this.canvasAimShooting;
   }
 
   consumeReload() {
@@ -450,6 +511,8 @@ export class InputManager {
     const b = this._bound;
     window.removeEventListener('keydown', b.onKeyDown);
     window.removeEventListener('keyup', b.onKeyUp);
+    window.removeEventListener('blur', b.onBlur);
+    document.removeEventListener('visibilitychange', b.onVisibilityChange);
     this.canvas.removeEventListener('mousemove', b.onMouseMove);
     this.canvas.removeEventListener('mousedown', b.onMouseDown);
     window.removeEventListener('mouseup', b.onMouseUp);

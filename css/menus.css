@@ -211,7 +211,10 @@
   z-index: 2;
   width: min(520px, 92vw);
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   padding: 36px 32px;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -575,6 +578,8 @@
   gap: 10px;
   max-height: 50vh;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   padding-right: 4px;
 }
 
@@ -647,7 +652,7 @@
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
-  z-index: 100;
+  z-index: 120;
   pointer-events: none;
 }
 
@@ -693,6 +698,25 @@
 
   .menu-screen {
     transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .menu-screen {
+    padding: 12px;
+  }
+
+  .menu-panel {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  .menu-brand {
+    margin-bottom: 18px;
+  }
+
+  .controls-preview {
+    display: none;
   }
 }
 
