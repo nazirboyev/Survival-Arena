@@ -26,6 +26,7 @@ export const PLAYER = {
 
 export const CAMERA = {
   smoothing: 0.12,
+  zoom: 0.82,
 };
 
 export const WAVE = {

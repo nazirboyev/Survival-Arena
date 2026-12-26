@@ -3,8 +3,11 @@ import { clamp, lerp } from '../utils/math.js';
 
 export class Camera {
   constructor(viewWidth, viewHeight) {
-    this.viewWidth = viewWidth;
-    this.viewHeight = viewHeight;
+    this.zoom = CAMERA.zoom ?? 0.82;
+    this.screenWidth = viewWidth;
+    this.screenHeight = viewHeight;
+    this.viewWidth = viewWidth / this.zoom;
+    this.viewHeight = viewHeight / this.zoom;
     this.x = 0;
     this.y = 0;
     this.targetX = 0;
@@ -12,8 +15,10 @@ export class Camera {
   }
 
   resize(viewWidth, viewHeight) {
-    this.viewWidth = viewWidth;
-    this.viewHeight = viewHeight;
+    this.screenWidth = viewWidth;
+    this.screenHeight = viewHeight;
+    this.viewWidth = viewWidth / this.zoom;
+    this.viewHeight = viewHeight / this.zoom;
   }
 
   follow(targetX, targetY) {
@@ -31,6 +36,7 @@ export class Camera {
 
   apply(ctx) {
     ctx.save();
+    ctx.scale(this.zoom, this.zoom);
     ctx.translate(-this.x, -this.y);
   }
 
@@ -39,6 +45,6 @@ export class Camera {
   }
 
   worldToScreen(wx, wy) {
-    return { x: wx - this.x, y: wy - this.y };
+    return { x: (wx - this.x) * this.zoom, y: (wy - this.y) * this.zoom };
   }
 }

@@ -12,6 +12,7 @@ const DEFAULT_PROFILE = {
   },
   unlockedWeapons: ['pistol'],
   achievements: [],
+  claimedAchievements: [],
   stats: {
     totalKills: 0,
     totalRuns: 0,
@@ -33,6 +34,7 @@ export class PlayerProfile {
       this.unlockedWeapons = [...(data.unlockedWeapons ?? base.unlockedWeapons)];
       this.stats = { ...base.stats, ...data.stats };
       this.achievements = [...(data.achievements ?? base.achievements)];
+      this.claimedAchievements = [...(data.claimedAchievements ?? base.claimedAchievements)];
       this.version = data.version ?? base.version;
     } else {
       this.coins = base.coins;
@@ -40,6 +42,7 @@ export class PlayerProfile {
       this.unlockedWeapons = [...base.unlockedWeapons];
       this.stats = { ...base.stats };
       this.achievements = [...base.achievements];
+      this.claimedAchievements = [...base.claimedAchievements];
       this.version = base.version;
     }
 
@@ -48,6 +51,9 @@ export class PlayerProfile {
     }
     if (!this.achievements) {
       this.achievements = [];
+    }
+    if (!this.claimedAchievements) {
+      this.claimedAchievements = [];
     }
   }
 
@@ -63,6 +69,7 @@ export class PlayerProfile {
       unlockedWeapons: [...this.unlockedWeapons],
       stats: { ...this.stats },
       achievements: [...this.achievements],
+      claimedAchievements: [...this.claimedAchievements],
     };
   }
 

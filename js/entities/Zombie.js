@@ -25,13 +25,14 @@ export class Zombie {
     this.health = this.maxHealth;
     this.damage = Math.round(config.damage * scale);
     this.scoreValue = Math.round(config.score * scale);
-    this.coinDrop = Math.round((config.coins ?? 5) * scale);
+    this.coinDrop = config.coins ?? 1;
     this.steering = config.steering;
     this.color = config.color;
     this.outline = config.outline;
 
     this.active = true;
     this.dying = false;
+    this.rewarded = false;
     this.deathTimer = 0;
     this.hitFlash = 0;
   }

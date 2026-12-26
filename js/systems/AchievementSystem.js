@@ -10,6 +10,9 @@ export class AchievementSystem {
     if (!this.profile.achievements) {
       this.profile.achievements = [];
     }
+    if (!this.profile.claimedAchievements) {
+      this.profile.claimedAchievements = [];
+    }
     if (!this.profile.stats.bossesDefeated) this.profile.stats.bossesDefeated = 0;
     if (!this.profile.stats.bestScore) this.profile.stats.bestScore = 0;
     if (!this.profile.stats.highestLevel) this.profile.stats.highestLevel = 0;
@@ -25,11 +28,26 @@ export class AchievementSystem {
     return this.profile.achievements.includes(id);
   }
 
-  /** @returns {string|null} achievement title if newly unlocked */
+  /** @returns {{ title: string, reward: number }|null} achievement unlock info if newly unlocked */
   unlock(id) {
     if (this.isUnlocked(id)) return null;
     this.profile.achievements.push(id);
-    return getAchievementById(id)?.title ?? id;
+    const def = getAchievementById(id);
+    let reward = 0;
+
+    if (!this.profile.claimedAchievements.includes(id)) {
+      reward = def?.reward ?? 0;
+      if (reward > 0) {
+        this.profile.coins += reward;
+        this.profile.stats.totalCoinsEarned = (this.profile.stats.totalCoinsEarned ?? 0) + reward;
+      }
+      this.profile.claimedAchievements.push(id);
+    }
+
+    return {
+      title: def?.title ?? id,
+      reward,
+    };
   }
 
   getUnlockedCount() {

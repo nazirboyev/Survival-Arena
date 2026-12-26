@@ -362,11 +362,12 @@ export class MenuManager {
 
     this.achievementsList.innerHTML = ACHIEVEMENTS.map((a) => {
       const done = unlocked.has(a.id);
+      const rewardLabel = a.reward ? `+${a.reward} 🪙` : '';
       return `
         <article class="achievement-card ${done ? 'unlocked' : 'locked'}">
           <div class="achievement-icon">${a.icon}</div>
           <div class="achievement-body">
-            <h3 class="achievement-title">${done ? a.title : '???'}</h3>
+            <h3 class="achievement-title">${done ? a.title : '???'} <span class="achievement-reward">${rewardLabel}</span></h3>
             <p class="achievement-desc">${done ? a.description : 'Keep playing to unlock.'}</p>
           </div>
           <span class="achievement-badge">${done ? '✓' : '🔒'}</span>
@@ -374,9 +375,14 @@ export class MenuManager {
     }).join('');
   }
 
-  showAchievementToast(title) {
+  showAchievementToast(achievement) {
     if (!this.toast) return;
-    this.toast.textContent = `Achievement unlocked: ${title}`;
+    const title = typeof achievement === 'string' ? achievement : achievement?.title ?? '';
+    const reward = typeof achievement === 'object' ? achievement?.reward ?? 0 : 0;
+    this.toast.textContent =
+      reward > 0
+        ? `Achievement unlocked: ${title} (+${reward} 🪙)`
+        : `Achievement unlocked: ${title}`;
     this.toast.classList.add('visible');
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => this.toast.classList.remove('visible'), 3200);

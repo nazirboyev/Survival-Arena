@@ -169,19 +169,27 @@ export class Game {
     });
   }
 
-  notifyAchievements(titles) {
-    if (!titles?.length) return;
-    titles.forEach((title, i) => {
-      setTimeout(() => this.menuManager.showAchievementToast(title), i * 450);
+  notifyAchievements(unlockedItems) {
+    if (!unlockedItems?.length) return;
+    SaveManager.save(this.profile);
+    this.shopUI.refreshProfile();
+    this.menuManager._updateBankDisplay(this.profile);
+    unlockedItems.forEach((item, i) => {
+      setTimeout(() => this.menuManager.showAchievementToast(item), i * 450);
     });
   }
 
   _renderMenuBackdrop() {
     const ctx = this.ctx;
-    const w = this.camera.viewWidth;
-    const h = this.camera.viewHeight;
-    ctx.clearRect(0, 0, w, h);
-    this.arena.draw(ctx, { x: WORLD.width / 2 - w / 2, y: WORLD.height / 2 - h / 2, viewWidth: w, viewHeight: h });
+    const sw = this.camera.screenWidth;
+    const sh = this.camera.screenHeight;
+    const vw = this.camera.viewWidth;
+    const vh = this.camera.viewHeight;
+    ctx.clearRect(0, 0, sw, sh);
+    ctx.save();
+    ctx.scale(this.camera.zoom, this.camera.zoom);
+    this.arena.draw(ctx, { x: WORLD.width / 2 - vw / 2, y: WORLD.height / 2 - vh / 2, viewWidth: vw, viewHeight: vh });
+    ctx.restore();
   }
 
   _menuLoop() {
@@ -429,6 +437,8 @@ export class Game {
       const isCrit = bullet?.isCrit ?? false;
 
       if (killed) {
+        if (zombie.rewarded) return;
+        zombie.rewarded = true;
         this.kills++;
         this.notifyAchievements(this.achievements.onKill(this.kills));
         this.waveManager.registerKill();
@@ -778,8 +788,8 @@ export class Game {
 
   _render() {
     const ctx = this.ctx;
-    const w = this.camera.viewWidth;
-    const h = this.camera.viewHeight;
+    const w = this.camera.screenWidth;
+    const h = this.camera.screenHeight;
 
     ctx.clearRect(0, 0, w, h);
 

@@ -11,58 +11,64 @@
   <div id="game-container">
     <canvas id="game-canvas"></canvas>
     <div id="hud" class="hud hidden">
-      <div id="xp-wrap" class="xp-wrap">
-        <div class="xp-header">
-          <span class="level-badge">LV <span id="player-level">1</span></span>
-          <span id="xp-text" class="xp-text">0 / 80 XP</span>
-        </div>
-        <div class="xp-bar-bg">
-          <div id="xp-fill" class="xp-fill"></div>
-        </div>
-      </div>
-      <div class="hud-row">
-        <div class="health-wrap">
-          <span class="hud-label">Health</span>
-          <div class="health-bar-bg">
-            <div id="health-fill" class="health-bar-fill"></div>
+      <div class="hud-top">
+        <div id="xp-wrap" class="xp-wrap">
+          <div class="xp-header">
+            <span class="level-badge">LV <span id="player-level">1</span></span>
+            <span id="xp-text" class="xp-text">0 / 80 XP</span>
           </div>
-          <span id="health-text" class="health-text">100</span>
-        </div>
-        <div class="hud-stat">
-          <span class="hud-label">Score</span>
-          <span id="score-value" class="hud-value">0</span>
-        </div>
-        <div class="hud-stat">
-          <span class="hud-label">Coins</span>
-          <span id="coins-value" class="hud-value coins-value">0</span>
-        </div>
-        <div class="hud-stat hud-wave">
-          <span class="hud-label">Wave</span>
-          <span id="wave-value" class="hud-value">1</span>
-          <div class="wave-progress-bg">
-            <div id="wave-progress" class="wave-progress-fill"></div>
+          <div class="xp-bar-bg">
+            <div id="xp-fill" class="xp-fill"></div>
           </div>
         </div>
-        <div class="hud-stat">
-          <span class="hud-label">Kills</span>
-          <span id="kills-value" class="hud-value">0</span>
+        <div class="hud-row">
+          <div class="health-wrap">
+            <span class="hud-label">Health</span>
+            <div class="health-bar-bg">
+              <div id="health-fill" class="health-bar-fill"></div>
+            </div>
+            <span id="health-text" class="health-text">100</span>
+          </div>
+          <div class="hud-stats-group">
+            <div class="hud-stat">
+              <span class="hud-label">Score</span>
+              <span id="score-value" class="hud-value">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Coins</span>
+              <span id="coins-value" class="hud-value coins-value">0</span>
+            </div>
+            <div class="hud-stat hud-wave">
+              <span class="hud-label">Wave</span>
+              <span id="wave-value" class="hud-value">1</span>
+              <div class="wave-progress-bg">
+                <div id="wave-progress" class="wave-progress-fill"></div>
+              </div>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Kills</span>
+              <span id="kills-value" class="hud-value">0</span>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="minimap-wrap">
-        <span class="hud-label">Map</span>
-        <canvas id="minimap-canvas" width="168" height="168"></canvas>
+      <div class="minimap-cluster">
+        <div class="minimap-wrap">
+          <span class="hud-label">Map</span>
+          <canvas id="minimap-canvas" width="168" height="168"></canvas>
+        </div>
+        <div class="zone-shrink-hud">
+          <span class="hud-label">Safe zone</span>
+          <div class="zone-shrink-bar-bg">
+            <div id="zone-shrink-fill" class="zone-shrink-fill"></div>
+          </div>
+        </div>
       </div>
       <div id="zone-warning" class="zone-warning">
         <span id="zone-status" class="zone-status">ZONE CLOSING</span>
         <span id="zone-timer" class="zone-timer">0:60</span>
       </div>
       <div id="zone-vignette" class="zone-vignette"></div>
-      <div class="zone-shrink-hud">
-        <span class="hud-label">Safe zone</span>
-        <div class="zone-shrink-bar-bg">
-          <div id="zone-shrink-fill" class="zone-shrink-fill"></div>
-        </div>
-      </div>
       <div class="weapon-hud">
         <div class="weapon-info">
           <span id="weapon-name" class="weapon-name">Pistol</span>
