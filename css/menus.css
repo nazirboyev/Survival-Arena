@@ -748,3 +748,47 @@
     grid-column: auto;
   }
 }
+
+/* Mobile landscape compact pause menu */
+@media (max-width: 980px) and (max-height: 540px) {
+  #screen-pause {
+    padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  #screen-pause .menu-panel {
+    width: min(340px, 84vw);
+    max-height: calc(100dvh - 14px);
+    padding: 12px 16px;
+    border-radius: 14px;
+  }
+
+  #screen-pause .menu-brand.compact {
+    margin-bottom: 8px;
+  }
+
+  #screen-pause .pause-label {
+    font-size: 0.62rem;
+    margin-bottom: 2px;
+  }
+
+  #screen-pause .menu-brand h1 {
+    font-size: 1.3rem;
+    margin-bottom: 0;
+  }
+
+  #screen-pause .menu-nav {
+    gap: 6px;
+  }
+
+  #screen-pause .menu-btn {
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    gap: 6px;
+  }
+
+  #screen-pause .menu-hint {
+    margin-top: 8px;
+    font-size: 0.7rem;
+  }
+}

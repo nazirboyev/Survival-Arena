@@ -1756,8 +1756,10 @@ body.mobile-ui-active .weapon-hud {
   }
 
   .hud-top {
-    margin-left: 76px;
-    margin-right: 122px;
+    margin-left: 74px;
+    margin-right: auto;
+    width: fit-content;
+    max-width: calc(100vw - 216px);
     gap: 4px;
     align-items: stretch;
   }
@@ -1765,12 +1767,12 @@ body.mobile-ui-active .weapon-hud {
   .xp-wrap {
     width: 100%;
     max-width: none;
-    padding: 4px 9px;
+    padding: 3px 8px;
     margin: 0;
   }
 
   .xp-header {
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .level-badge,
@@ -1779,25 +1781,34 @@ body.mobile-ui-active .weapon-hud {
   }
 
   .xp-bar-bg {
-    height: 6px;
+    height: 5px;
   }
 
   .hud-row {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 8px;
-    padding: 4px 9px;
+    padding: 4px 8px;
   }
 
   .health-wrap {
-    flex: 1 1 110px;
-    min-width: 100px;
+    flex: 0 1 108px;
+    min-width: 92px;
     padding-right: 8px;
     padding-bottom: 0;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     border-bottom: none;
-    gap: 6px;
+    gap: 5px;
+  }
+
+  .health-bar-bg {
+    height: 7px;
+  }
+
+  .health-text {
+    font-size: 11px;
+    min-width: 24px;
   }
 
   .hud-stats-group {
@@ -1812,6 +1823,15 @@ body.mobile-ui-active .weapon-hud {
 
   .hud-value {
     font-size: 13px;
+  }
+
+  .hud-wave {
+    min-width: 44px;
+  }
+
+  .wave-progress-bg {
+    width: 44px;
+    margin-top: 2px;
   }
 
   .minimap-cluster,
