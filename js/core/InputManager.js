@@ -137,6 +137,7 @@ export class InputManager {
               const zoneRect = this._joystickZone.getBoundingClientRect();
               const relX = t.clientX - zoneRect.left;
               const relY = t.clientY - zoneRect.top;
+              this._joystickBase.style.bottom = 'auto';
               this._joystickBase.style.left = `${relX}px`;
               this._joystickBase.style.top = `${relY}px`;
               this._joystickBase.classList.add('active');
@@ -196,6 +197,7 @@ export class InputManager {
               // Restore to default placement
               this._joystickBase.style.left = '';
               this._joystickBase.style.top = '';
+              this._joystickBase.style.bottom = '';
             }
             break;
           }
@@ -395,6 +397,7 @@ export class InputManager {
       this._joystickBase.classList.remove('active');
       this._joystickBase.style.left = '';
       this._joystickBase.style.top = '';
+      this._joystickBase.style.bottom = '';
     }
     if (this._fireBtn) {
       this._fireBtn.classList.remove('active');
@@ -417,6 +420,7 @@ export class InputManager {
     const shouldShow = visible && (this.isTouchDevice || window.innerWidth <= 1024);
     this._mobileControls.classList.toggle('hidden', !shouldShow);
     this._mobileControls.setAttribute('aria-hidden', String(!shouldShow));
+    document.body.classList.toggle('mobile-ui-active', shouldShow);
     if (!shouldShow) {
       this.resetActiveInputs();
     }
